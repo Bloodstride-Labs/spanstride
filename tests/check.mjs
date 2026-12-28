@@ -125,3 +125,13 @@ assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,42949
   assert.throws(()=>stream.push(Int32Array.of(8,8)))
   assert.deepEqual([...stream.finish()],[0,10])
 }
+
+{
+  const d=api.depth(Int32Array.of(-5,1,0,3,1,4,5,6,5,7),0,8)
+  assert.deepEqual([...d.peakRanges],[0,3,5,6])
+  assert.deepEqual([...d.durations],[2,2,4])
+  const dense=Int32Array.from({length:40000},(_,i)=>i%2)
+  assert.equal(api.depth(dense,0,1).durations[20000],1)
+  assert.equal(api.depth(new Int32Array(),-2147483648,2147483647).durations[0],4294967295)
+  assert.throws(()=>api.depth(Int32Array.of(1,2,0,5),0,8))
+}

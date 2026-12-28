@@ -142,3 +142,7 @@ print(api.merge(np.array([[0, 4], [2, 8]], dtype=np.int32)))
 ```
 
 Install NumPy first. Use aligned C-contiguous arrays of shape (N, 2) and dtype int32 sorted by start. Convert strided views explicitly with np.ascontiguousarray. Inputs must not be modified during a call. Results are independent copies. Report takes an explicit half-open observation window. Load only a trusted local build matching the bundled C header.
+
+## Measure load at each concurrency level
+
+Call `api.depth(sortedPairs,start,end)` to obtain exact durations at every active count, including zero, plus peak concurrency and merged peak ranges. The sweep counts overlapping rows separately and uses half-open boundaries. The existing Blood report checks coverage independently. No source membership lists are built. Supply up to one million pairs sorted by start. Repeated equal endpoints cost space proportional to the interval count, independent of overlap duration.
