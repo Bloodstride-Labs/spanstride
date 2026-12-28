@@ -140,6 +140,35 @@ export async function createSpanstride(source = new URL('./spanstride.wasm', imp
     }
     return {push,finish,get covered(){return emitted+(tail.length?tail[1]-tail[0]:0)}}
   }
-  return {unionStream,attribute,budgets,intersection:(a,b)=>combine(a,b,0),subtract:(a,b)=>combine(a,b,1),
+
+  // Keep only simultaneous counts. Attribution lists can grow quadratically.
+  function depth(pairs,start,end){
+    if(!(pairs instanceof Int32Array)||pairs.length%2||pairs.length>2000000||
+       ![start,end].every(t=>Number.isInteger(t)&&t>=-2147483648&&t<=2147483647)||end<=start)
+      throw RangeError('Expected complete pairs and an int32 window')
+    const merged=report(pairs,start,end)
+    const stops=new Int32Array(pairs.length/2)
+    for(let i=0;i<stops.length;i++)stops[i]=pairs[2*i+1]
+    stops.sort()
+    let i=0,j=0,prior=start,peak=0
+    const histogram=[0],peaks=[]
+    while(prior<end){
+      while(i<stops.length&&pairs[2*i]<=prior)i++
+      while(j<stops.length&&stops[j]<=prior)j++
+      const next=Math.min(end,i<stops.length?pairs[2*i]:end,j<stops.length?stops[j]:end)
+      const count=i-j
+      histogram[count]=(histogram[count]??0)+next-prior
+      if(count>peak){peak=count;peaks.length=0}
+      if(count&&count===peak){
+        if(peaks.at(-1)===prior)peaks[peaks.length-1]=next
+        else peaks.push(prior,next)
+      }
+      prior=next
+    }
+    if(histogram[0]!==merged.uncovered)throw Error('Coverage mismatch')
+    return {...merged,peak,peakRanges:Int32Array.from(peaks),
+      durations:Float64Array.from({length:peak+1},(_,i)=>histogram[i]??0)}
+  }
+  return {depth,unionStream,attribute,budgets,intersection:(a,b)=>combine(a,b,0),subtract:(a,b)=>combine(a,b,1),
     report,merge:pairs=>scan(pairs,0),gaps:pairs=>scan(pairs,1)}
 }
