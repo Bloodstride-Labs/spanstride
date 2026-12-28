@@ -4,6 +4,13 @@ Calculate downtime from incident reports. Merge overlapping or touching ranges s
 
 [Interactive demo](https://bloodstride-labs.vercel.app/spanstride/) · [C header](spanstride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/spanstride/issues)
 
+
+**[Open the workbench · Check an uptime target](https://bloodstride-labs.vercel.app/spanstride/workbench/)**
+
+Merge overlapping incidents and compare downtime against a service-level target for a fixed period. Download the merged outages and remaining error budget. Enter a start and end time in whole ticks on each line, separated by a comma. Use one unit throughout. Outages are clipped to the reporting window. Leave the list empty for no outages.
+
+For a local preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory web` from this checkout and open [the local workbench](http://127.0.0.1:8000/workbench/). Run `node tests/workbench.mjs` to exercise the sample and error cases.
+
 ## Calculate downtime inside a reporting period
 
 Clip outage reports to a fixed window and include idle time at the start and end. The Blood kernel measures the union so overlapping events count once.
