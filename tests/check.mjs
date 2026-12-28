@@ -25,6 +25,14 @@ for(let i=0;i<1000;i++){
   }
 }
 assert.equal(api.merge(Int32Array.of(-2147483648,2147483647)).covered,4294967295)
+for(const first of [[2,10],[2,4]]){
+  const second=first[1]===10?[2,4]:[2,10]
+  const input=Int32Array.from([...first,...second,3,6,10,12])
+  const union=api.merge(input), gaps=api.gaps(input)
+  assert.deepEqual([...union.ranges],[2,12])
+  assert.deepEqual([...gaps.ranges],[])
+  for(const result of [union,gaps])assert.deepEqual([result.covered,result.uncovered,result.longestGap],[10,0,0])
+}
 for(const bad of [[1],[1,1],[1,0],[2,3,1,5]])assert.throws(()=>api.merge(Int32Array.from(bad)))
 console.log('1,000 independent union and gap checks plus invalid and extreme inputs passed')
 
