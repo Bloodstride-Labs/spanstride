@@ -81,3 +81,15 @@ assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,42949
     assert.deepEqual(points(api.subtract(a,b)),prefix.filter(x=>!other.has(x)))
   }
 }
+
+{
+  const periods=Int32Array.of(0,100,200,300)
+  const r=api.budgets(Int32Array.of(99,101,100,200),periods,990000)
+  assert.deepEqual(r.map(v=>v.downtime),[1,100,0])
+  assert.deepEqual(r.map(v=>v.met),[true,false,true])
+  assert.equal(r[0].remainingMicroticks,0)
+  assert.equal(r[1].overspentMicroticks,99000000)
+  assert.equal(api.budgets(Int32Array.of(0,1),periods,1000000)[0].met,false)
+  assert.equal(api.budgets(new Int32Array(),Int32Array.of(0,3),999999)[0].remainingMicroticks,3)
+  assert.throws(()=>api.budgets(new Int32Array(),Int32Array.of(0,0),0))
+}
