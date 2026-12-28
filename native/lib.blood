@@ -1,0 +1,53 @@
+namespace spanstride
+
+// Half-open pairs in ascending start order. Preflight before writing output.
+@export("ss_scan")
+pub fn scan(pairs: [i32], mode: u32, mut dst: [i32], mut totals: [i64]) -> i32 {
+    if mode > 1 || pairs.len % 2 != 0 || pairs.len > 4294967294 ||
+       dst.len < pairs.len || totals.len < 3 { return -1 }
+    let count = pairs.len/2
+    for i in 0..count {
+        let j = 2*i
+        if pairs[j] >= pairs[j+1] || (i > 0 && pairs[j] < pairs[j-2]) { return -1 }
+    }
+    if count == 0 {
+        for i in 0..3 { totals[i] = 0 }
+        return 0
+    }
+    let start = pairs[0]
+    let stop = pairs[1]
+    let used: u64 = 0
+    let covered: i64 = 0
+    let longest: i64 = 0
+    let i: u64 = 1
+    while i < count {
+        let a = pairs[2*i]
+        let b = pairs[2*i+1]
+        if a > stop {
+            covered += stop.to_i64()-start.to_i64()
+            let gap = a.to_i64()-stop.to_i64()
+            if gap > longest { longest = gap }
+            if mode == 0 {
+                dst[used] = start
+                dst[used+1] = stop
+            } else {
+                dst[used] = stop
+                dst[used+1] = a
+            }
+            used += 2
+            start = a
+        }
+        if b > stop { stop = b }
+        i += 1
+    }
+    covered += stop.to_i64()-start.to_i64()
+    if mode == 0 {
+        dst[used] = start
+        dst[used+1] = stop
+        used += 2
+    }
+    totals[0] = covered
+    totals[1] = stop.to_i64()-pairs[0].to_i64()-covered
+    totals[2] = longest
+    (used/2).to_i32()
+}
