@@ -93,3 +93,17 @@ assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,42949
   assert.equal(api.budgets(new Int32Array(),Int32Array.of(0,3),999999)[0].remainingMicroticks,3)
   assert.throws(()=>api.budgets(new Int32Array(),Int32Array.of(0,0),0))
 }
+
+{
+  const events=[{id:'b',start:1,end:6},{id:'a',start:3,end:4},{id:'c',start:4,end:7}]
+  const result=api.attribute(events)
+  assert.deepEqual(result,api.attribute(events.reverse()))
+  assert.deepEqual([...result.peakRanges],[3,6])
+  assert.deepEqual(result.bySource,{a:0,b:2,c:1})
+  assert.equal(result.union,6)
+  assert.equal(result.shared,3)
+  assert.equal(result.peak,2)
+  assert.equal(api.attribute([]).peak,0)
+  assert.throws(()=>api.attribute(events,{maxMemberships:1}))
+  assert.throws(()=>api.attribute([events[0],events[0]]))
+}
