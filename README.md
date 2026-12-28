@@ -107,3 +107,7 @@ api.subtract(outage, planned)     // [0,3,5,8]
 ```
 
 Use half-open endpoint pairs sorted by start. The adapter normalizes overlaps and duplicates. Touching intervals share no time. The Blood two-pointer scan is linear in the input sizes. Native `ss_combine` requires disjoint sorted operands and a separate destination with room for both endpoint counts combined. Mode 0 intersects and mode 1 subtracts. It returns the number of pairs, or -1 before writing on invalid input.
+
+## Track availability budgets
+
+`api.budgets(Int32Array.of(99,101), Int32Array.of(0,100,200), 990000)` checks two 100-tick periods against 99 percent availability. Both meet the target exactly. Give sorted start/end pairs and strictly increasing period boundaries in a common unit. Blood merges overlaps and clips downtime to each half-open period. Target availability is an integer in parts per million. Allowed, used, remaining and overspent budgets use millionths of a tick to keep arithmetic exact even for fractional allowances. A 100 percent target allows zero downtime.
