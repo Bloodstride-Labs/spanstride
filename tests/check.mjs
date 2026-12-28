@@ -25,6 +25,22 @@ for(let i=0;i<1000;i++){
   }
 }
 assert.equal(api.merge(Int32Array.of(-2147483648,2147483647)).covered,4294967295)
+// Duplicate [0,5) appears twice. Translation must keep range lengths and totals
+// and move every endpoint by the same delta; merging a union again is a no-op.
+const translated=Int32Array.of(-40,-30,-30,-10,0,5,0,5,5,9)
+for(let i=0;i<25;i++){
+  const delta=random()%2001-1000
+  const shifted=Int32Array.from(translated,value=>value+delta)
+  for(const mode of ['merge','gaps']){
+    const original=api[mode](translated), moved=api[mode](shifted)
+    assert.equal(moved.ranges.length,original.ranges.length)
+    assert.deepEqual(moved.ranges,Int32Array.from(original.ranges,value=>value+delta))
+    assert.deepEqual([moved.covered,moved.uncovered,moved.longestGap],
+      [original.covered,original.uncovered,original.longestGap])
+  }
+}
+const union=api.merge(translated)
+assert.deepEqual(api.merge(union.ranges).ranges,union.ranges)
 for(const first of [[2,10],[2,4]]){
   const second=first[1]===10?[2,4]:[2,10]
   const input=Int32Array.from([...first,...second,3,6,10,12])
@@ -34,7 +50,7 @@ for(const first of [[2,10],[2,4]]){
   for(const result of [union,gaps])assert.deepEqual([result.covered,result.uncovered,result.longestGap],[10,0,0])
 }
 for(const bad of [[1],[1,1],[1,0],[2,3,1,5]])assert.throws(()=>api.merge(Int32Array.from(bad)))
-console.log('1,000 independent union and gap checks plus invalid and extreme inputs passed')
+console.log('1,000 independent union and gap checks, translation invariants, invalid and extreme inputs passed')
 
 for(const [pairs,expected] of [[[],[0,10,10]],[[-2,2,7,8],[3,7,5]],
   [[-5,0,10,15],[0,10,10]],[[-10,20,2,5],[10,0,0]],[[3,8],[5,5,3]]]){
