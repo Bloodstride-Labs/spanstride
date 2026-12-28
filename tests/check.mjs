@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createSpanstride} from '../web/spanstride.mjs'
+const api=await createSpanstride(await readFile(new URL('../web/spanstride.wasm',import.meta.url)))
+let seed=42
+const random=()=>seed=(Math.imul(seed,1664525)+1013904223)>>>0
+for(let i=0;i<1000;i++){
+  const spans=Array.from({length:i%27},()=>{const a=random()%140-70;return [a,a+1+random()%18]}).sort((a,b)=>a[0]-b[0])
+  const input=Int32Array.of(0,...spans.flat()).subarray(1)
+  const covered=new Set()
+  for(const [a,b] of spans)for(let j=a;j<b;j++)covered.add(j)
+  const lo=spans[0]?.[0]??0, hi=covered.size?Math.max(...covered)+1:lo
+  for(const [mode,active] of [['merge',true],['gaps',false]]){
+    const expected=[]
+    let longest=0, gap=0
+    for(let j=lo;j<hi;j++){
+      gap=covered.has(j)?0:gap+1
+      longest=Math.max(gap,longest)
+      if(covered.has(j)!==active)continue
+      if(expected.at(-1)===j)expected[expected.length-1]=j+1
+      else expected.push(j,j+1)
+    }
+    assert.deepEqual(api[mode](input),{ranges:Int32Array.from(expected),covered:covered.size,uncovered:hi-lo-covered.size,longestGap:longest})
+    assert.deepEqual([...input],spans.flat())
+  }
+}
+assert.equal(api.merge(Int32Array.of(-2147483648,2147483647)).covered,4294967295)
+for(const bad of [[1],[1,1],[1,0],[2,3,1,5]])assert.throws(()=>api.merge(Int32Array.from(bad)))
+console.log('1,000 independent union and gap checks plus invalid and extreme inputs passed')
