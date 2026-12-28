@@ -39,6 +39,23 @@ console.log([...api.gaps(spans).ranges]) // [7, 10]
 console.log(api.merge(spans).covered) // 10
 ~~~
 
+## Touching versus separated incidents
+
+Adjacent outages are one continuous interval; a gap between them is not.
+The [touching example](examples/touching.mjs) contrasts `[0,5), [5,8)` with
+`[0,5), [6,8)` and prints the merged ranges, gaps and totals:
+
+~~~sh
+node examples/touching.mjs
+~~~
+
+Observed output:
+
+~~~text
+touching: merged [0, 8); gaps none; covered 8, idle 0, longest gap 0
+separated: merged [0, 5) [6, 8); gaps [5, 6); covered 7, idle 1, longest gap 1
+~~~
+
 ## Input contract
 
 Use an Int32Array of alternating start and end coordinates, sorted by start. Each interval includes its start and excludes its end. Keep the same unit throughout. Use relative ticks for long timestamps. Validate the bounds before converting to Int32Array.
