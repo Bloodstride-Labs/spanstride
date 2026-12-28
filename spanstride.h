@@ -22,6 +22,7 @@
 extern "C" {
 #endif
 
+extern int32_t ss_combine(const int32_t *a_ptr, size_t a_len, const int32_t *b_ptr, size_t b_len, uint32_t subtract, int32_t *dst_ptr, size_t dst_len);
 extern int32_t ss_report(const int32_t *pairs_ptr, size_t pairs_len, int32_t low, int32_t high, int64_t *totals_ptr, size_t totals_len);
 extern int32_t ss_scan(const int32_t *pairs_ptr, size_t pairs_len, uint32_t mode, int32_t *dst_ptr, size_t dst_len, int64_t *totals_ptr, size_t totals_len);
 

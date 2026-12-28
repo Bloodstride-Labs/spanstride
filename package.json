@@ -1,0 +1,25 @@
+{
+  "name": "@bloodstride-labs/spanstride",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:Bloodstride-Labs/spanstride",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./node.mjs",
+    "./workflow": "./tools/analyze.mjs",
+    "./kernel.wasm": "./web/spanstride.wasm",
+    "./browser": "./web/spanstride.mjs"
+  },
+  "files": [
+    "web/spanstride.wasm",
+    "tools/analyze.mjs",
+    "node.mjs",
+    "LICENSE",
+    "README.md",
+    "web/spanstride.mjs"
+  ]
+}
