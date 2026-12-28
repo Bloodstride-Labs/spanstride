@@ -18,3 +18,11 @@ test "failure leaves results untouched" {
     assert dst[0] == 44 && t[0] == 55
     assert scan([],1,mut dst,mut t) == 0 && t[2] == 0
 }
+
+test "fixed reporting period counts edge gaps" {
+    let spans: Vec<i32> = [-2,2,7,8]
+    let out = Vec.filled<i64>(3,0)
+    assert report(spans,0,10,mut out) == 1
+    assert out[0] == 3 && out[1] == 7 && out[2] == 5
+    assert report([],0,10,mut out) == 1 && out[2] == 10
+}

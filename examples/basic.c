@@ -7,5 +7,6 @@ int main(void) {
     assert(out[0]==0 && out[1]==7 && totals[0]==10);
     assert(ss_scan(input,6,1,out,6,totals,3)==1);
     assert(out[0]==7 && out[1]==10 && totals[1]==3);
+    assert(ss_report(input,6,0,20,totals,3)==1 && totals[1]==10);
     return 0;
 }
