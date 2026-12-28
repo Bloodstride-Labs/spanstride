@@ -4,6 +4,18 @@ Calculate downtime from incident reports. Merge overlapping or touching ranges s
 
 [Interactive demo](https://bloodstride-labs.vercel.app/spanstride/) · [C header](spanstride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/spanstride/issues)
 
+## Calculate downtime inside a reporting period
+
+Clip outage reports to a fixed window and include idle time at the start and end. The Blood kernel measures the union so overlapping events count once.
+
+~~~sh
+node tools/analyze.mjs examples/input.json
+~~~
+
+Run from the repository root with Node.js 22 or newer. The result goes to standard output. Redirect it to a new file to use it in another tool. The command accepts regular files up to 8 MiB. Use half-open ranges in the same integer unit. Availability is the fraction of the window outside outages. The command sorts a copy. The lower-level api.report(pairs, start, end) requires sorted starts. Native ss_report writes covered, uncovered and longest gap into three disjoint int64 output slots and returns −1 for invalid input.
+
+Import the named function `run` from `./tools/analyze.mjs` for programmatic use. See [the workflow tests](tests/workflow.mjs) for input and output examples.
+
 ## Quickstart
 
 Use Node.js 22 or newer. The compiled WebAssembly module is included.

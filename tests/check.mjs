@@ -27,3 +27,11 @@ for(let i=0;i<1000;i++){
 assert.equal(api.merge(Int32Array.of(-2147483648,2147483647)).covered,4294967295)
 for(const bad of [[1],[1,1],[1,0],[2,3,1,5]])assert.throws(()=>api.merge(Int32Array.from(bad)))
 console.log('1,000 independent union and gap checks plus invalid and extreme inputs passed')
+
+for(const [pairs,expected] of [[[],[0,10,10]],[[-2,2,7,8],[3,7,5]],
+  [[-5,0,10,15],[0,10,10]],[[-10,20,2,5],[10,0,0]],[[3,8],[5,5,3]]]){
+  assert.deepEqual(Object.values(api.report(Int32Array.from(pairs),0,10)),expected)
+}
+assert.throws(()=>api.report(Int32Array.of(20,23,0,2),0,10))
+assert.throws(()=>api.report(new Int32Array(),4,4))
+assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,4294967295)
