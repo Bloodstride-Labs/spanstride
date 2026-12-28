@@ -112,6 +112,34 @@ export async function createSpanstride(source = new URL('./spanstride.wasm', imp
       .flatMap(p=>[p.start,p.end])),0).ranges
     return {periods,union,exclusive,shared:union-exclusive,bySource:Object.fromEntries(bySource),peak,peakRanges}
   }
-  return {attribute,budgets,intersection:(a,b)=>combine(a,b,0),subtract:(a,b)=>combine(a,b,1),
+
+  function unionStream(){
+    let tail=new Int32Array(),lastStart,closed=false,emitted=0
+    function push(pairs){
+      if(closed)throw Error('Stream closed')
+      if(!(pairs instanceof Int32Array)||pairs.length%2)throw TypeError('Expected complete endpoint pairs')
+      if(!pairs.length)return new Int32Array()
+      if(lastStart!==undefined&&pairs[0]<lastStart)throw RangeError('Input starts must remain sorted')
+      if(pairs.length>1000000)throw RangeError('At most 500000 pairs per batch')
+      const batch=new Int32Array(tail.length+pairs.length)
+      batch.set(tail);batch.set(pairs,tail.length)
+      const merged=scan(batch,0).ranges
+      const complete=merged.slice(0,-2)
+      for(let i=0;i<complete.length;i+=2)emitted+=complete[i+1]-complete[i]
+      tail=merged.slice(-2)
+      lastStart=pairs[pairs.length-2]
+      return complete
+    }
+    function finish(){
+      if(closed)return new Int32Array()
+      closed=true
+      const result=tail
+      if(tail.length)emitted+=tail[1]-tail[0]
+      tail=new Int32Array()
+      return result
+    }
+    return {push,finish,get covered(){return emitted+(tail.length?tail[1]-tail[0]:0)}}
+  }
+  return {unionStream,attribute,budgets,intersection:(a,b)=>combine(a,b,0),subtract:(a,b)=>combine(a,b,1),
     report,merge:pairs=>scan(pairs,0),gaps:pairs=>scan(pairs,1)}
 }

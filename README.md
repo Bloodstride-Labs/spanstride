@@ -117,3 +117,7 @@ Use half-open endpoint pairs sorted by start. The adapter normalizes overlaps an
 ## Explain overlapping downtime
 
 `api.attribute([{id:'deploy',start:0,end:8},{id:'db',start:5,end:10}])` returns ten ticks of union coverage, seven exclusive and three shared. Each half-open period lists active source IDs in lexical order. bySource reports exclusive ticks per unique ID. The peak and merged peakRanges describe maximum concurrency. Input IDs must be unique strings. End events precede starts at the same tick. The sweep limits inputs to 100,000 intervals and defaults to one million emitted memberships. Blood merges coverage and peak ranges.
+
+## Merge sorted schedules incrementally
+
+Create `const stream = api.unionStream()`. Each `stream.push(pairs)` returns finalized half-open intervals. Call `stream.finish()` once at EOF to retrieve the last range. The covered property includes pending coverage. Keep starts nondecreasing across batches. Invalid input does not change the state. The adapter retains only the last open range and last source start, using the native Blood scan for each batch of up to 500,000 pairs.
