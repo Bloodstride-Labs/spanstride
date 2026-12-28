@@ -8,5 +8,7 @@ int main(void) {
     assert(ss_scan(input,6,1,out,6,totals,3)==1);
     assert(out[0]==7 && out[1]==10 && totals[1]==3);
     assert(ss_report(input,6,0,20,totals,3)==1 && totals[1]==10);
+    int32_t a[]={0,10}, b[]={3,5,8,12};
+    assert(ss_combine(a,2,b,4,1,out,6)==2 && out[3]==8);
     return 0;
 }

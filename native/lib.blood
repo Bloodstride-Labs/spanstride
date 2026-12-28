@@ -82,3 +82,48 @@ pub fn report(pairs: [i32], low: i32, high: i32, mut totals: [i64]) -> i32 {
     totals[2] = longest
     1
 }
+
+priv fn disjoint(a: [i32]) -> bool {
+    if a.len%2 != 0 { return false }
+    for i in 0..a.len/2 {
+        let j = i*2
+        if a[j]>=a[j+1] || (i>0 && a[j]<a[j-1]) { return false }
+    }
+    true
+}
+
+// Operands are sorted disjoint pairs. Preflight a conservative bound.
+@export("ss_combine")
+pub fn combine(a: [i32], b: [i32], subtract: u32, mut dst: [i32]) -> i32 {
+    if subtract > 1 || a.len>2147483646 || b.len>2147483646 ||
+       dst.len<a.len+b.len || !disjoint(a) || !disjoint(b) { return -1 }
+    let j: u64 = 0
+    let used: u64 = 0
+    for i in 0..a.len/2 {
+        let start = a[2*i]
+        let end = a[2*i+1]
+        while j<b.len && b[j+1]<=start { j += 2 }
+        while j<b.len && b[j]<end {
+            let lo = std.num.max(start,b[j])
+            let hi = std.num.min(end,b[j+1])
+            if subtract == 0 {
+                dst[used] = lo
+                dst[used+1] = hi
+                used += 2
+            } else if start<lo {
+                dst[used] = start
+                dst[used+1] = lo
+                used += 2
+            }
+            start = hi
+            if b[j+1]>=end { break }
+            j += 2
+        }
+        if subtract == 1 && start<end {
+            dst[used] = start
+            dst[used+1] = end
+            used += 2
+        }
+    }
+    (used/2).to_i32()
+}

@@ -59,3 +59,25 @@ for(const [pairs,expected] of [[[],[0,10,10]],[[-2,2,7,8],[3,7,5]],
 assert.throws(()=>api.report(Int32Array.of(20,23,0,2),0,10))
 assert.throws(()=>api.report(new Int32Array(),4,4))
 assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,4294967295)
+
+{
+  const full=Int32Array.of(0,10)
+  assert.deepEqual([...api.subtract(full,Int32Array.of(3,5,3,5,8,12))],[0,3,5,8])
+  assert.deepEqual([...api.intersection(full,Int32Array.of(-1,0,10,12))],[])
+  assert.deepEqual([...api.subtract(full,full)],[])
+  assert.throws(()=>api.intersection(full,Int32Array.of(1,3,0,2)))
+  const draw=()=>Int32Array.from(Array.from({length:random()%12},()=>{
+    const x=random()%24-12
+    return [x,x+1+random()%8]
+  }).sort((a,b)=>a[0]-b[0]).flat())
+  function points(xs){
+    const set=new Set()
+    for(let i=0;i<xs.length;i+=2)for(let x=xs[i];x<xs[i+1];x++)set.add(x)
+    return [...set]
+  }
+  for(let i=0;i<300;i++){
+    const a=draw(),b=draw(),prefix=points(a),other=new Set(points(b))
+    assert.deepEqual(points(api.intersection(a,b)),prefix.filter(x=>other.has(x)))
+    assert.deepEqual(points(api.subtract(a,b)),prefix.filter(x=>!other.has(x)))
+  }
+}
