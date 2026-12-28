@@ -113,3 +113,7 @@ Use half-open endpoint pairs sorted by start. The adapter normalizes overlaps an
 ## Track availability budgets
 
 `api.budgets(Int32Array.of(99,101), Int32Array.of(0,100,200), 990000)` checks two 100-tick periods against 99 percent availability. Both meet the target exactly. Give sorted start/end pairs and strictly increasing period boundaries in a common unit. Blood merges overlaps and clips downtime to each half-open period. Target availability is an integer in parts per million. Allowed, used, remaining and overspent budgets use millionths of a tick to keep arithmetic exact even for fractional allowances. A 100 percent target allows zero downtime.
+
+## Explain overlapping downtime
+
+`api.attribute([{id:'deploy',start:0,end:8},{id:'db',start:5,end:10}])` returns ten ticks of union coverage, seven exclusive and three shared. Each half-open period lists active source IDs in lexical order. bySource reports exclusive ticks per unique ID. The peak and merged peakRanges describe maximum concurrency. Input IDs must be unique strings. End events precede starts at the same tick. The sweep limits inputs to 100,000 intervals and defaults to one million emitted memberships. Blood merges coverage and peak ranges.
