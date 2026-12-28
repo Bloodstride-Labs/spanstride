@@ -121,3 +121,24 @@ Use half-open endpoint pairs sorted by start. The adapter normalizes overlaps an
 ## Merge sorted schedules incrementally
 
 Create `const stream = api.unionStream()`. Each `stream.push(pairs)` returns finalized half-open intervals. Call `stream.finish()` once at EOF to retrieve the last range. The covered property includes pending coverage. Keep starts nondecreasing across batches. Invalid input does not change the state. The adapter retains only the last open range and last source start, using the native Blood scan for each batch of up to 500,000 pairs.
+
+## Use the native library from Python
+
+From a checkout with Blood 0.0.25 and Python 3.10 or later, build the shared library once. This example uses Linux. On Windows build a DLL and supply its path instead.
+
+```sh
+cd native
+blood build spanstride --emit cdylib --opt 3 -o ../spanstride.so
+cd ..
+python -m pip install numpy
+python tests/binding.py ./spanstride.so
+```
+
+```python
+from python.spanstride import Spanstride
+api = Spanstride("./spanstride.so")
+import numpy as np
+print(api.merge(np.array([[0, 4], [2, 8]], dtype=np.int32)))
+```
+
+Install NumPy first. Use aligned C-contiguous arrays of shape (N, 2) and dtype int32 sorted by start. Convert strided views explicitly with np.ascontiguousarray. Inputs must not be modified during a call. Results are independent copies. Report takes an explicit half-open observation window. Load only a trusted local build matching the bundled C header.

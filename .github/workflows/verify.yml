@@ -35,3 +35,6 @@ jobs:
           clang -Wall -Wextra -Werror -I. examples/basic.c ./spanstride.so -o /tmp/spanstride-example
           LD_LIBRARY_PATH="$PWD" /tmp/spanstride-example
           node tests/check.mjs
+          python3 -m venv "$RUNNER_TEMP/adapter"
+          "$RUNNER_TEMP/adapter/bin/python" -m pip install numpy
+          "$RUNNER_TEMP/adapter/bin/python" -B tests/binding.py ./spanstride.so
