@@ -107,3 +107,21 @@ assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,42949
   assert.throws(()=>api.attribute(events,{maxMemberships:1}))
   assert.throws(()=>api.attribute([events[0],events[0]]))
 }
+
+{
+  const data=Int32Array.of(-5,1,0,4,1,3,4,5,8,12,10,14)
+  const expected=api.merge(data)
+  for(let k=0;k<=data.length;k+=2){
+    const stream=api.unionStream()
+    const ranges=[...stream.push(data.slice(0,k)),...stream.push(data.slice(k)),...stream.finish()]
+    assert.deepEqual(ranges,[...expected.ranges])
+    assert.equal(stream.covered,expected.covered)
+    assert.equal(stream.finish().length,0)
+    assert.throws(()=>stream.push(data))
+  }
+  const stream=api.unionStream()
+  stream.push(Int32Array.of(0,10,7,9))
+  assert.throws(()=>stream.push(Int32Array.of(6,8)))
+  assert.throws(()=>stream.push(Int32Array.of(8,8)))
+  assert.deepEqual([...stream.finish()],[0,10])
+}
