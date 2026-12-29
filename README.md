@@ -147,3 +147,19 @@ Install NumPy first. Use aligned C-contiguous arrays of shape (N, 2) and dtype i
 ## Measure load at each concurrency level
 
 Call `api.depth(sortedPairs,start,end)` to obtain exact durations at every active count, including zero, plus peak concurrency and merged peak ranges. The sweep counts overlapping rows separately and uses half-open boundaries. The existing Blood report checks coverage independently. No source membership lists are built. Supply up to one million pairs sorted by start. Repeated equal endpoints cost space proportional to the interval count, independent of overlap duration.
+
+For two bookings ending and starting at the same tick, the active count stays constant. In this example the two adjacent peaks form one interval, then another booking pair reaches the same maximum later.
+
+~~~js
+import { load } from './node.mjs'
+const api = await load()
+const bookings = Int32Array.of(0, 4, 1, 2, 2, 3, 6, 8, 6, 8)
+const result = api.depth(bookings, 0, 10)
+console.log(result.peak)             // 2
+console.log([...result.peakRanges])  // [1, 3, 6, 8]
+console.log([...result.durations])   // [4, 2, 4]
+~~~
+
+The NumPy binding exposes <code>api.depth(pairs, low, high)</code>. It returns integer totals, an int64 duration array and an independent N×2 int32 array of peak ranges. With no active intervals the peak is zero, the range list is empty and bin zero covers the entire window.
+
+The [C example](examples/basic.c) calls <code>ss_depth</code>. For N input pairs, reserve N int32 scratch slots for sorted stops, 2N int32 slots for peak endpoints, N+1 int64 bins and five int64 totals. All slices must be disjoint. The totals give covered ticks, uncovered ticks, longest gap, peak count and number of peak ranges. The function returns 1 on success or −1 for invalid input or insufficient capacity before writing. Sorting the ends costs O(N log N) time and O(N) caller-owned space. The sweep is linear.

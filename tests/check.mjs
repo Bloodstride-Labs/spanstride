@@ -135,3 +135,32 @@ assert.equal(api.report(new Int32Array(),-2147483648,2147483647).uncovered,42949
   assert.equal(api.depth(new Int32Array(),-2147483648,2147483647).durations[0],4294967295)
   assert.throws(()=>api.depth(Int32Array.of(1,2,0,5),0,8))
 }
+
+// A discrete reference catches ordering errors at simultaneous starts and stops.
+for(let trial=0;trial<500;trial++){
+  const rows=Array.from({length:trial%30},()=>{
+    const a=random()%31-15
+    return [a,a+1+random()%8]
+  }).sort((a,b)=>a[0]-b[0])
+  const packed=Int32Array.from([777,...rows.flat(),999])
+  const copy=packed.slice()
+  const report=api.depth(packed.subarray(1,-1),-10,12)
+  const counts=Array.from({length:22},(_,i)=>rows.filter(([a,b])=>a<=i-10&&i-10<b).length)
+  const peak=Math.max(...counts)
+  const bins=Array(peak+1).fill(0), ranges=[]
+  for(const [i,count] of counts.entries()){
+    bins[count]++
+    if(!count||count!==peak)continue
+    if(ranges.at(-1)===i-10)ranges[ranges.length-1]++
+    else ranges.push(i-10,i-9)
+  }
+  assert.deepEqual(packed,copy)
+  assert.equal(report.peak,peak)
+  assert.deepEqual([...report.durations],bins)
+  assert.deepEqual([...report.peakRanges],ranges)
+  assert.equal(report.uncovered,bins[0])
+}
+const limits=api.depth(Int32Array.of(-2147483648,0,0,2147483647),-2147483648,2147483647)
+assert.deepEqual([...limits.peakRanges],[-2147483648,2147483647])
+assert.deepEqual([...limits.durations],[0,4294967295])
+console.log('500 depth reference cases and full-width boundary checks passed')

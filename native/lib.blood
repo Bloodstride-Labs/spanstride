@@ -127,3 +127,81 @@ pub fn combine(a: [i32], b: [i32], subtract: u32, mut dst: [i32]) -> i32 {
     }
     (used/2).to_i32()
 }
+
+// A max heap sorts only the stops. Starts are already ordered in pairs.
+priv fn sift(mut stops: [i32], root: u64, size: u64) {
+    let k = root
+    while 2*k+1 < size {
+        let child = 2*k+1
+        if child+1 < size && stops[child+1] > stops[child] { child += 1 }
+        if stops[k] >= stops[child] { return }
+        let tmp = stops[k]
+        stops[k] = stops[child]
+        stops[child] = tmp
+        k = child
+    }
+}
+
+// All slices must be disjoint. For N intervals supply N stops, 2N peak
+// endpoints, N+1 histogram bins and five totals. Validate before writing.
+@export("ss_depth")
+pub fn depth(pairs: [i32], low: i32, high: i32, mut stops: [i32],
+             mut peaks: [i32], mut durations: [i64], mut totals: [i64]) -> i32 {
+    let n = pairs.len/2
+    if pairs.len > 2000000 || stops.len < n || peaks.len < pairs.len ||
+       durations.len <= n || totals.len < 5 { return -1 }
+    if report(pairs,low,high,mut totals) != 1 { return -1 }
+
+    for k in 0..n {
+        stops[k] = pairs[2*k+1]
+        durations[k] = 0
+    }
+    durations[n] = 0
+    let parent = n/2
+    while parent > 0 {
+        parent -= 1
+        sift(mut stops,parent,n)
+    }
+    let size = n
+    while size > 1 {
+        size -= 1
+        let top = stops[0]
+        stops[0] = stops[size]
+        stops[size] = top
+        sift(mut stops,0,size)
+    }
+
+    let started: u64 = 0
+    let ended: u64 = 0
+    let peak: u64 = 0
+    let used: u64 = 0
+    let at = low
+    while at < high {
+        // Consume both sets of ties before counting the next half-open range.
+        while started < n && pairs[2*started] <= at { started += 1 }
+        while ended < n && stops[ended] <= at { ended += 1 }
+        let active = started-ended
+        let until = high
+        if started < n && pairs[2*started] < until { until = pairs[2*started] }
+        if ended < n && stops[ended] < until { until = stops[ended] }
+        durations[active] += until.to_i64()-at.to_i64()
+        if active > peak {
+            peak = active
+            used = 0
+        }
+        if peak > 0 && active == peak {
+            // Every separate maximum starts at a new booking or the left bound.
+            if used > 0 && peaks[used-1] == at {
+                peaks[used-1] = until
+            } else {
+                peaks[used] = at
+                peaks[used+1] = until
+                used += 2
+            }
+        }
+        at = until
+    }
+    totals[3] = peak.to_i64()
+    totals[4] = (used/2).to_i64()
+    1
+}

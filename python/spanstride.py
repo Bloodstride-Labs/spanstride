@@ -23,7 +23,8 @@ class Spanstride:
         lib.ss_scan.argtypes = _SLICE + [C.c_uint32] + 2*_SLICE
         lib.ss_report.argtypes = _SLICE + [C.c_int32, C.c_int32] + _SLICE
         lib.ss_combine.argtypes = 2*_SLICE + [C.c_uint32] + _SLICE
-        for f in (lib.ss_scan, lib.ss_report, lib.ss_combine):
+        lib.ss_depth.argtypes = _SLICE + [C.c_int32, C.c_int32] + 4*_SLICE
+        for f in (lib.ss_scan, lib.ss_report, lib.ss_combine, lib.ss_depth):
             f.restype = C.c_int32
         self.lib = lib
 
@@ -50,6 +51,25 @@ class Spanstride:
         if self.lib.ss_report(*_ref(pairs), low, high, *_ref(totals)) != 1:
             raise ValueError("Invalid intervals or window")
         return dict(zip(("covered", "uncovered", "longest_gap"), map(int, totals)))
+
+    def depth(self, pairs, low, high):
+        """Count concurrent intervals in [low, high), with durations per count."""
+        _validate(pairs)
+        n = len(pairs)
+        if n > 1_000_000 or not all(type(x) is int and -(2**31) <= x < 2**31
+                                    for x in (low, high)):
+            raise ValueError("Expected at most one million pairs and int32 bounds")
+        ends = np.empty(n, np.int32)
+        peaks = np.empty_like(pairs)
+        durations = np.empty(n + 1, np.int64)
+        totals = np.empty(5, np.int64)
+        if self.lib.ss_depth(*_ref(pairs), low, high, *_ref(ends), *_ref(peaks),
+                             *_ref(durations), *_ref(totals)) != 1:
+            raise ValueError("Invalid intervals or window")
+        covered, uncovered, longest, peak, count = map(int, totals)
+        return dict(covered=covered, uncovered=uncovered, longest_gap=longest,
+                    peak=peak, peak_ranges=peaks[:count].copy(),
+                    durations=durations[:peak+1].copy())
 
     def combine(self, left, right, operation="intersection"):
         mode = ("intersection", "difference").index(operation)
