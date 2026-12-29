@@ -163,3 +163,23 @@ console.log([...result.durations])   // [4, 2, 4]
 The NumPy binding exposes <code>api.depth(pairs, low, high)</code>. It returns integer totals, an int64 duration array and an independent N×2 int32 array of peak ranges. With no active intervals the peak is zero, the range list is empty and bin zero covers the entire window.
 
 The [C example](examples/basic.c) calls <code>ss_depth</code>. For N input pairs, reserve N int32 scratch slots for sorted stops, 2N int32 slots for peak endpoints, N+1 int64 bins and five int64 totals. All slices must be disjoint. The totals give covered ticks, uncovered ticks, longest gap, peak count and number of peak ranges. The function returns 1 on success or −1 for invalid input or insufficient capacity before writing. Sorting the ends costs O(N log N) time and O(N) caller-owned space. The sweep is linear.
+
+## TypeScript
+
+The local package includes declarations for the Node, browser and workflow entry points. Use NodeNext or bundler resolution. The browser factory accepts a URL, bytes or a compiled WebAssembly module.
+
+~~~ts
+import { load } from '@bloodstride-labs/spanstride'
+
+const api = await load()
+const pairs = Int32Array.of(0, 3, 2, 4)
+const peak: number = api.depth(pairs, 0, 4).peak  // 2
+~~~
+
+Run the [consumer type checks](tests/types.mts) against an installed tarball with TypeScript 5.9.3. With the compiler installed locally, run the following in a POSIX shell.
+
+~~~sh
+TSC_JS="$PWD/node_modules/typescript/lib/tsc.js" python3 tests/package_check.py
+~~~
+
+Without TSC_JS the offline package check runs the JavaScript consumer alone.

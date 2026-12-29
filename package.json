@@ -9,10 +9,19 @@
     "node": ">=22"
   },
   "exports": {
-    ".": "./node.mjs",
-    "./workflow": "./tools/analyze.mjs",
+    ".": {
+      "types": "./node.d.mts",
+      "default": "./node.mjs"
+    },
+    "./workflow": {
+      "types": "./tools/analyze.d.mts",
+      "default": "./tools/analyze.mjs"
+    },
     "./kernel.wasm": "./web/spanstride.wasm",
-    "./browser": "./web/spanstride.mjs"
+    "./browser": {
+      "types": "./web/spanstride.d.mts",
+      "default": "./web/spanstride.mjs"
+    }
   },
   "files": [
     "web/spanstride.wasm",
@@ -20,6 +29,10 @@
     "node.mjs",
     "LICENSE",
     "README.md",
-    "web/spanstride.mjs"
-  ]
+    "web/spanstride.mjs",
+    "node.d.mts",
+    "web/spanstride.d.mts",
+    "tools/analyze.d.mts"
+  ],
+  "types": "./node.d.mts"
 }
