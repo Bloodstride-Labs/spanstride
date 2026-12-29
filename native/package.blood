@@ -1,1 +1,1 @@
-Package { name: "spanstride", version: "0.1.0", ffi: Ffi { symbols: ["ss_scan", "ss_report", "ss_combine"] } }
+Package { name: "spanstride", version: "0.1.0", ffi: Ffi { symbols: ["ss_scan", "ss_report", "ss_combine", "ss_depth"] } }

@@ -146,28 +146,20 @@ export async function createSpanstride(source = new URL('./spanstride.wasm', imp
     if(!(pairs instanceof Int32Array)||pairs.length%2||pairs.length>2000000||
        ![start,end].every(t=>Number.isInteger(t)&&t>=-2147483648&&t<=2147483647)||end<=start)
       throw RangeError('Expected complete pairs and an int32 window')
-    const merged=report(pairs,start,end)
-    const stops=new Int32Array(pairs.length/2)
-    for(let i=0;i<stops.length;i++)stops[i]=pairs[2*i+1]
-    stops.sort()
-    let i=0,j=0,prior=start,peak=0
-    const histogram=[0],peaks=[]
-    while(prior<end){
-      while(i<stops.length&&pairs[2*i]<=prior)i++
-      while(j<stops.length&&stops[j]<=prior)j++
-      const next=Math.min(end,i<stops.length?pairs[2*i]:end,j<stops.length?stops[j]:end)
-      const count=i-j
-      histogram[count]=(histogram[count]??0)+next-prior
-      if(count>peak){peak=count;peaks.length=0}
-      if(count&&count===peak){
-        if(peaks.at(-1)===prior)peaks[peaks.length-1]=next
-        else peaks.push(prior,next)
-      }
-      prior=next
-    }
-    if(histogram[0]!==merged.uncovered)throw Error('Coverage mismatch')
-    return {...merged,peak,peakRanges:Int32Array.from(peaks),
-      durations:Float64Array.from({length:peak+1},(_,i)=>histogram[i]??0)}
+    const n=pairs.length/2
+    // Place the 64-bit outputs first so odd interval counts stay aligned.
+    return withMemory(48+28*n,p=>{
+      const bins=p+40, input=bins+8*(n+1), peaks=input+8*n, stops=peaks+8*n
+      const memory=e.memory.buffer
+      new Int32Array(memory,input,2*n).set(pairs)
+      if(e.ss_depth(input,2*n,start,end,stops,n,peaks,2*n,bins,n+1,p,5)!==1)
+        throw RangeError('Invalid interval or window')
+      const [covered,uncovered,longestGap,peak,size]=Array.from(new BigInt64Array(memory,p,5),Number)
+      const durations=Float64Array.from(new BigInt64Array(memory,bins,peak+1),Number)
+      if(durations[0]!==uncovered)throw Error('Coverage mismatch')
+      return {covered,uncovered,longestGap,peak,durations,
+        peakRanges:new Int32Array(memory,peaks,2*size).slice()}
+    })
   }
   return {depth,unionStream,attribute,budgets,intersection:(a,b)=>combine(a,b,0),subtract:(a,b)=>combine(a,b,1),
     report,merge:pairs=>scan(pairs,0),gaps:pairs=>scan(pairs,1)}

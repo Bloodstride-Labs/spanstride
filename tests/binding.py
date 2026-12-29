@@ -29,6 +29,25 @@ class TestBinding(unittest.TestCase):
         with self.assertRaises(ValueError):
             api.report(data, 0, 2**31)
 
+    def test_depth(self):
+        rng = np.random.default_rng(902)
+        for n in range(101):
+            lo = np.sort(rng.integers(-25, 25, n, dtype=np.int32))
+            pairs = np.column_stack([lo, lo+rng.integers(1, 14, n, dtype=np.int32)])
+            pairs.flags.writeable = False
+            report = api.depth(pairs, -10, 15)
+            counts = [sum(int(a <= x < b) for a, b in pairs) for x in range(-10, 15)]
+            self.assertEqual(report["peak"], max(counts))
+            self.assertEqual(report["durations"].tolist(), np.bincount(counts).tolist())
+            expected = [x for x, c in enumerate(counts, -10) if c and c == max(counts)]
+            self.assertEqual([x for a, b in report["peak_ranges"] for x in range(a, b)], expected)
+        with self.assertRaises(ValueError):
+            api.depth(pairs, -2**31 - 1, 4)
+        with self.assertRaises(ValueError):
+            api.depth(np.array([[2, 4], [1, 2]], np.int32), 0, 4)
+        with self.assertRaises(TypeError):
+            api.depth(pairs.astype(np.uint32), 0, 4)
+
     def test_scalar_occupancy(self):
         rng = np.random.default_rng(331)
         for n in range(100):
