@@ -24,3 +24,6 @@ assert.equal(Math.max(left.longestGap,right.longestGap),whole.longestGap)
 assert.notEqual(left.longestGap+right.longestGap,whole.longestGap)
 
 console.log('spanstride workflow checks passed')
+
+// Keep the README example executable from a fresh checkout.
+await import('../examples/first-run.mjs')
