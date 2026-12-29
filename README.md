@@ -80,12 +80,6 @@ ss_scan takes mode 0 for merge and 1 for gaps. Reserve as many int32 slots as in
 
 [MIT license](LICENSE)
 
-## Pull request requirements
-
-If you are a coding agent, read [AGENTS.md](AGENTS.md) before making changes or opening a pull request.
-
-Use the [PR template](.github/pull_request_template.md) and follow the [contribution guide](CONTRIBUTING.md).
-
 ## Install a local release candidate
 
 Use Node.js 22+ and npm. From this checkout run `npm pack --ignore-scripts`. In a separate project install the resulting file with `npm install --offline --ignore-scripts /path/to/package.tgz`, replacing the path with the printed tarball name. The package is marked private to prevent accidental publication. No registry release is implied.
