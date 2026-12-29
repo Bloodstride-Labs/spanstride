@@ -4,6 +4,9 @@ Calculate downtime from incident reports. Merge overlapping or touching ranges s
 
 [Interactive demo](https://bloodstride-labs.vercel.app/spanstride/) · [C header](spanstride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/spanstride/issues)
 
+**Try it offline** · [Count downtime without double counting](examples/first-run.mjs) · [Find an open starter task](https://github.com/Bloodstride-Labs/spanstride/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr+label%3A%22good+first+issue%22)
+
+Merge overlapping outages, then measure the healthy interval between them. From this checkout with Node.js 22+, run `node examples/first-run.mjs`. Expect `12 minutes down, 3 minutes clear`.
 
 **[Open the workbench · Check an uptime target](https://bloodstride-labs.vercel.app/spanstride/workbench/)**
 
